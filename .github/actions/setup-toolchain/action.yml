@@ -1,0 +1,29 @@
+name: Set up recommended Haskell toolchain
+description: Install and select the ghcup recommended GHC and cabal on Ubuntu
+
+outputs:
+  ghc:
+    description: Resolved GHC version
+    value: ${{ steps.versions.outputs.ghc }}
+  cabal:
+    description: Resolved cabal-install version
+    value: ${{ steps.versions.outputs.cabal }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install recommended GHC and cabal
+      id: versions
+      shell: bash
+      run: |
+        ghcup install ghc recommended
+        ghcup install cabal recommended
+        ghcup set ghc recommended
+        ghcup set cabal recommended
+        toolchain_bin="${GHCUP_INSTALL_BASE_PREFIX:-$HOME}/.ghcup/bin"
+        export PATH="$toolchain_bin:$PATH"
+        printf '%s\n' "$toolchain_bin" >> "$GITHUB_PATH"
+        ghc_version=$(ghc --numeric-version)
+        cabal_version=$(cabal --numeric-version)
+        printf 'GHC %s\ncabal-install %s\n' "$ghc_version" "$cabal_version"
+        printf 'ghc=%s\ncabal=%s\n' "$ghc_version" "$cabal_version" >> "$GITHUB_OUTPUT"

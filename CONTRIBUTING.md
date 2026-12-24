@@ -6,10 +6,12 @@ Thank you for your interest in contributing to HsJupyter! This document provides
 
 ### Prerequisites
 
-- GHC 9.6.7+ (via ghcup)
-- Cabal 3.0+
-- ZeroMQ library (libzmq3-dev)
+- Linux (the supported platform)
+- GHC and cabal via the ghcup `recommended` tags
+- ZeroMQ development files (`libzmq3-dev` on Ubuntu/Debian) and `pkg-config`
 - Git
+
+See the [build prerequisites](README.md#prerequisites) for installation commands.
 
 ### Setting Up Development Environment
 
@@ -18,14 +20,14 @@ Thank you for your interest in contributing to HsJupyter! This document provides
 git clone https://github.com/jjunho/HsJupyter.git
 cd HsJupyter
 
-# Build the project (fast development build)
-cabal build lib:hs-jupyter-kernel -O0
+# Build the library, executable, and test suites
+cabal build all --enable-tests
 
 # Run tests
 cabal test
 ```
 
-See `docs/developer/README.md` for detailed development setup and build performance tips.
+See the [developer guide](docs/developer/README.md) for the CI policy and local build options.
 
 ## Project Structure
 
@@ -97,11 +99,13 @@ cabal test --test-show-details=streaming
 ## Pull Request Process
 
 1. **Before submitting**:
-   - Ensure all tests pass
+   - Run `cabal build all --enable-tests`, then `cabal test all`. Report legacy
+     test failures separately from regressions.
    - Add appropriate documentation
    - Update CHANGELOG.md
    - Follow coding standards
-   - Run `cabal check` and fix any warnings
+   - Run `cabal check` and fix errors or new warnings. The
+     [developer guide](docs/developer/README.md#cabal-check) records existing warnings.
 
 2. **PR Description**:
    - Describe the changes and motivation

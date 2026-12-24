@@ -10,7 +10,7 @@ HsJupyter is a next-generation Jupyter kernel for the Haskell programming langua
 
 ### Build from source
 
-The CLI is built and installed from this repository (GHC 9.6.7+, Cabal and libzmq required; see [Building from Source](#building-from-source)):
+On Linux, install the [build prerequisites](#prerequisites), then build and install the CLI:
 
 ```bash
 git clone https://github.com/jjunho/HsJupyter.git
@@ -67,6 +67,7 @@ hs-jupyter-kernel install --force
 ```
 
 **Key Features:**
+
 - Automatic Jupyter environment detection
 - Custom GHC path support (`--ghc-path`)
 - Resource limit configuration (`--memory-limit`, `--exec-timeout`)
@@ -89,6 +90,7 @@ hs-jupyter-kernel doctor --report diagnostic-report.json
 ```
 
 **Provides:**
+
 - Health checks for Jupyter, Kernel, GHC, and System
 - Issue severity classification (Critical, Major, Minor, Warning)
 - Actionable recommendations with specific commands
@@ -135,7 +137,7 @@ hs-jupyter-kernel version --json
 - **Comprehensive Diagnostics**: Built-in troubleshooting with actionable recommendations
 - **Custom Configuration**: Resource limits, custom paths, display names, environment variables
 - **Automation-Friendly**: JSON output mode for CI/CD integration
-- **Cross-Platform**: Linux, macOS, and Windows support
+- **Supported platform**: Linux
 - **Persistent GHC-powered execution**: Real Haskell evaluation with hint library
 - **Full Jupyter protocol support**: ZeroMQ messaging, HMAC signature validation
 - **Resource management**: Configurable memory limits, CPU timeouts, output truncation
@@ -214,6 +216,7 @@ fi
 ### Multiple Jupyter Environments
 
 The CLI automatically detects and works with:
+
 - JupyterLab
 - Jupyter Notebook
 - Conda environments
@@ -227,27 +230,31 @@ If you previously used manual installation methods, see the [Migration Guide](do
 
 ### Prerequisites
 
-- **GHC 9.6.7+** via ghcup: `ghcup install ghc 9.6.7 && ghcup install cabal`
-- **ZeroMQ library**: `libzmq3-dev` (Debian/Ubuntu) or equivalent for your OS
-- **Python 3.8+** (optional) with `pyzmq` for the demo client
-
-### Fast Development Build
+Linux is the supported platform. Use [ghcup](https://www.haskell.org/ghcup/) with its `recommended` tags for both GHC and cabal. CI follows the same tags.
 
 ```bash
-# Build library only (5 seconds vs minutes)
-cabal build lib:hs-jupyter-kernel -O0
+ghcup install ghc recommended
+ghcup install cabal recommended
+ghcup set ghc recommended
+ghcup set cabal recommended
 
-# Full optimized build
-cabal build
-
-# Run tests
-cabal test
-
-# Install locally
-cabal install
+# Ubuntu/Debian
+sudo apt-get install libzmq3-dev pkg-config
 ```
 
-**⚡ Performance Note**: The hint library includes the full GHC API, resulting in long build times. For faster development, use `-O0` and the `ld.gold` linker configured in `cabal.project` (33x faster incremental builds: 77s → 2.3s).
+Python with `pyzmq` is optional for the demo client.
+
+### Development Build
+
+```bash
+cabal build all --enable-tests
+cabal test all
+cabal check
+```
+
+Development builds use `-O0` with the default linker. See the
+[build performance guide](docs/developer/build-performance.md) to opt into `mold`
+locally or build an optimized release.
 
 ### Running the Kernel Server
 
@@ -319,22 +326,15 @@ See `scripts/demo/README.md` for more details.
 
 ### Missing GHC/cabal
 
-Install via ghcup:
-
-```bash
-ghcup install ghc 9.6.7
-ghcup install cabal
-```
-
-Ensure they're on PATH.
+Install and select the [ghcup recommended tools](#prerequisites). Check that
+`ghc` and `cabal` on `PATH` come from ghcup.
 
 ### ZeroMQ library issues
 
 Ensure libzmq is available on your system:
 
-- Debian/Ubuntu: `sudo apt-get install libzmq3-dev`
-- macOS: `brew install zeromq`
-- Fedora: `sudo dnf install zeromq-devel`
+- Debian/Ubuntu: `sudo apt-get install libzmq3-dev pkg-config`
+- Fedora: `sudo dnf install zeromq-devel pkgconf-pkg-config`
 
 ### Use the doctor command
 
