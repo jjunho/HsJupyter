@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2023-10-27
-**Feature**: [Link to spec.md](./spec.md)
+**Feature**: [Link to spec.md](../spec.md)
 
 ## Content Quality
 

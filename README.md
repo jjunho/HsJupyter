@@ -8,6 +8,16 @@ HsJupyter is a next-generation Jupyter kernel for the Haskell programming langua
 
 ## Quick Start
 
+### Build from source
+
+The CLI is built and installed from this repository (GHC 9.6.7+, Cabal and libzmq required; see [Building from Source](#building-from-source)):
+
+```bash
+git clone https://github.com/jjunho/HsJupyter.git
+cd HsJupyter
+cabal install exe:hs-jupyter-kernel
+```
+
 ### Installation
 
 Install the HsJupyter kernel with a single command:
