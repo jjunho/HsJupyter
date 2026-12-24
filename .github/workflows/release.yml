@@ -17,11 +17,8 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Setup Haskell
-      uses: haskell-actions/setup@v2
-      with:
-        ghc-version: '9.6.7'
-        cabal-version: '3.10'
+    - name: Set up recommended Haskell toolchain
+      uses: ./.github/actions/setup-toolchain
 
     - name: Install system dependencies
       run: |
@@ -33,7 +30,7 @@ jobs:
         cabal update
         cabal build exe:hs-jupyter-kernel --enable-optimization=2
         mkdir -p release
-        cp $(cabal list-bin exe:hs-jupyter-kernel) release/hs-jupyter-kernel
+        cp "$(cabal list-bin exe:hs-jupyter-kernel --enable-optimization=2)" release/hs-jupyter-kernel
 
     - name: Create tarball
       run: |

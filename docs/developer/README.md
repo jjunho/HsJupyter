@@ -28,86 +28,41 @@ HsJupyter/
 
 ### Toolchain Requirements
 
-- **GHC 9.12.2+** (via `ghcup install ghc 9.12.2`)
-- **Cabal 3.0+** for build management
-- **Python 3.8+** with `pyzmq` for integration testing
-- **Git** with feature branch workflow
+Linux is the supported platform. The only supported toolchain is GHC and cabal
+from the ghcup `recommended` tags. Install them and the ZeroMQ development
+files using the [build prerequisites](../../README.md#prerequisites).
 
-### Quick Setup
-
-```bash
-git clone https://github.com/jjunho/HsJupyter.git
-cd HsJupyter
-git checkout 003-ghc-evaluation  # Latest GHC evaluation implementation
-
-# Build and test
-cabal v2-build all
-cabal v2-test all
-```
-
-### Build Performance Optimization
-
-Due to the **hint library** (GHC API integration), full builds can take several minutes. For faster development iteration:
-
-**⚡ Fast Development Builds:**
+### Build and Test
 
 ```bash
-# Library only (5 seconds vs minutes)
-cabal build lib:hs-jupyter-kernel -O0
-
-# Quick compilation check
-cabal build --dependencies-only
-
-# Specific test suites only
-cabal test unit -O0 --test-option="--match=/GHCSession/"
+cabal update
+cabal build all --enable-tests
+cabal test all --test-show-details=streaming
+cabal check
 ```
 
-**🔧 Build Configuration Optimizations:**
+CI on Ubuntu installs the `recommended` tags and logs the resolved versions.
+Both `cabal check` and compilation of the library, CLI, and test suites are
+blocking. Legacy test results are visible but non-blocking until
+[#17](https://github.com/jjunho/HsJupyter/issues/17). Report failures instead
+of treating a green build as a passing test suite.
 
-Add to `~/.cabal/config` or project `cabal.project`:
+For `mold`, targeted builds, and benchmark results, see the
+[build performance guide](build-performance.md).
 
-```cabal
--- Performance optimizations
-jobs: 4
-documentation: False
-haddock-all: False
-optimization: 1
-split-sections: True
-```
+### Cabal Check
 
-**🚀 Development Workflow:**
+`cabal check` reports `missing-upper-bounds` for some library dependencies;
+it exits successfully with this warning. We record the warning rather than
+guess limits that could reject a future ghcup recommendation. The current
+warning names:
 
-```bash
-# 1. Quick compilation check
-cabal build lib:hs-jupyter-kernel -O0
-
-# 2. Run targeted tests
-cabal test unit -O0 --test-option="--match=/MyModule/"
-
-# 3. Full integration (when needed)
-cabal test integration -O0
-
-# 4. Production build (final step)
-cabal build  # With optimizations
-```
-
-**Why Builds Are Slow:**
-
-- **hint library**: Includes full GHC API (~100MB+ dependencies)
-- **Static linking**: Combines all libraries into executable
-- **292 dependencies**: Large dependency graph
-- **GHC 9.12.2**: Newer versions can be slower
-
-**Performance Tools:**
-
-```bash
-# Install ghcid for instant feedback
-cabal install ghcid
-ghcid --command="cabal repl lib:hs-jupyter-kernel"
-
-# Monitor build times
-time cabal build lib:hs-jupyter-kernel -O0
-```
+- `aeson`, `aeson-casing`, `aeson-pretty`, `async`, `base64-bytestring`,
+  `bytestring`, `containers`, `exceptions`, `cryptonite`
+- `directory`, `filepath`, `optparse-applicative`, `process`, `unix`,
+  `zeromq4-haskell`, `katip`, `hint`
+- `mtl`, `random`, `stm`, `text`, `time`, `temporary`, `transformers`,
+  `unordered-containers`, `uuid`, `vector`
 
 ## Runtime Core Architecture
 

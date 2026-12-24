@@ -76,6 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Main executable now supports CLI subcommands in addition to kernel server mode
 - Kernel server mode remains default when no command specified (backward compatible)
+- Linux builds use the ghcup `recommended` GHC and cabal. Development builds
+  default to `-O0` and no longer require a specific linker.
 
 ### Migration Guide
 See [docs/migration-from-install-script.md](docs/migration-from-install-script.md) for migration from legacy `scripts/install-kernelspec.sh`.

@@ -6,16 +6,18 @@ HsJupyter is documentation-first while the kernel takes shape. Keep architecture
 
 ## Build, Test, and Development Commands
 
-Use a GHC toolchain installed via `ghcup` (`ghcup install ghc 9.12.2 cabal`) before standing up prototypes.
+Linux is the supported platform. Use only the ghcup `recommended` GHC and cabal
+toolchain; follow the [build prerequisites](README.md#prerequisites) to set it up.
 
-**⚡ Performance Note**: Full builds take several minutes due to the hint library (GHC API). For faster development:
+Use `cabal build lib:hs-jupyter-kernel` for a quick compilation check and
+`cabal test unit --test-option="--match=/ModuleName/"` for a targeted test.
+For linker overrides and optimization flags, see the
+[build performance guide](docs/developer/build-performance.md).
 
-- `cabal build lib:hs-jupyter-kernel -O0` (5-10 seconds)
-- `cabal test unit -O0 --test-option="--match=/ModuleName/"` (targeted tests)
-- Configure `jobs: 4`, `documentation: False`, and `ld.gold` linker in cabal.project
-- With `ld.gold`: incremental rebuilds take 2-3 seconds (33x faster than default linker)
-
-Build emerging packages with `cabal v2-build` or `cabal v2-repl` and record any extra flags in your PR. Run documentation checks locally—`markdownlint docs/**/*.md README.md`—to keep the published guides consistent. Prototype scripts (e.g., ZeroMQ harnesses) should live under `.specify/scripts/` with executable bits set (`chmod +x .specify/scripts/dev-kernel.sh`) and usage documented.
+Before opening a PR, run `cabal build all --enable-tests`, `cabal check`, and
+`markdownlint docs/**/*.md README.md`. Record extra build flags in the PR.
+Prototype scripts (e.g., ZeroMQ harnesses) should live under `.specify/scripts/`
+with executable bits set and usage documented.
 
 ## Coding Style & Naming Conventions
 
@@ -23,7 +25,10 @@ Follow four-space indentation for Haskell and keep modules under the `HsJupyter.
 
 ## Testing Guidelines
 
-Adopt `hspec` suites once runtime code lands; mirror the module tree under `test/` with files like `RequestRouterSpec.hs`. Run `cabal v2-test` before opening a PR and attach coverage or sample output when CI is unavailable. For interim prototypes, include deterministic repro steps (`scripts/dev-kernel.sh --json`) and expected responses in the PR description.
+Use `hspec` suites under `test/`, with files such as `RequestRouterSpec.hs`.
+Run `cabal test all` before opening a PR and report any failures. CI runs the
+legacy suite without blocking until issue #17. For interim prototypes, include
+deterministic reproduction steps and expected responses in the PR description.
 
 ## Commit & Pull Request Guidelines
 
@@ -35,14 +40,14 @@ Codex agents must follow the Specify toolkit prompts before running `/speckit` c
 
 ## Active Technologies
 
-- **Haskell with GHC 9.6.7+** (9.12.2+ recommended) via ghcup
+- **Haskell toolchain**: ghcup `recommended` GHC and cabal
 - **Core Libraries**: hint >= 0.9.0 (GHC API), zeromq4-haskell, aeson, katip, stm, cryptonite, optparse-applicative
 - **Testing**: hspec >= 2.10 for unit and integration tests
 - **Concurrency**: STM for job queues and cancellation tokens
 - **Logging**: katip for structured observability
 - **Persistence**: In-memory interpreter state via hint InterpreterT monad + filesystem-based kernelspec directories
 - **Protocol**: ZeroMQ sockets with HMAC-SHA256 authentication
-- **Build System**: Cabal 3.0+ with optimized build flags (ld.gold linker for 33x faster builds)
+- **Build System**: Cabal with unoptimized development builds and the default linker
 - **CLI**: optparse-applicative for command parsing, directory/filepath for system integration
 
 ### Phase-Specific Technologies
@@ -54,5 +59,5 @@ Codex agents must follow the Specify toolkit prompts before running `/speckit` c
 
 ## Recent Changes
 
-- 005-fix-jupyter-kernel-bug: Fixed three critical Jupyter protocol bugs: (1) LogEnv not respecting log level configuration, (2) parseEnvelopeFrames expecting wrong delimiter format, (3) replyEnvelope with undefined signature payload. Added ld.gold linker for 33x faster builds.
-- 001-protocol-bridge: Added Haskell (GHC 9.6.4 via ghcup) + `zeromq4-haskell` for sockets, `aeson` for JSON, `bytestring`/`text`, `katip` for structured logging
+- 005-fix-jupyter-kernel-bug: Fixed log level configuration, message delimiter parsing, and the reply signature payload.
+- 001-protocol-bridge: Added `zeromq4-haskell` for sockets, `aeson` for JSON, `bytestring`/`text`, and `katip` for structured logging.
